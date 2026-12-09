@@ -9,6 +9,9 @@
                 <input name="search" value="{{ request('search') }}" placeholder="Search name, email, or title" class="w-full rounded-md border-gray-300">
                 <x-primary-button>Search</x-primary-button>
             </form>
+            @if(auth()->user()->isAdministrator())
+                <div class="mb-4"><a href="{{ route('directory.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white">Add employee</a></div>
+            @endif
 
             <div class="overflow-hidden rounded-md border border-gray-200 bg-white">
                 <table class="w-full text-left">

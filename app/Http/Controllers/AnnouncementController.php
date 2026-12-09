@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AnnouncementController extends Controller
 {
@@ -31,14 +32,14 @@ class AnnouncementController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Announcement::class);
+        Gate::authorize('create', Announcement::class);
 
         return view('announcements.create', ['departments' => \App\Models\Department::orderBy('name')->get()]);
     }
 
     public function store(Request $request)
     {
-        $this->authorize('create', Announcement::class);
+        Gate::authorize('create', Announcement::class);
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
@@ -69,7 +70,7 @@ class AnnouncementController extends Controller
      */
     public function edit(Announcement $announcement)
     {
-        $this->authorize('update', $announcement);
+        Gate::authorize('update', $announcement);
 
         return view('announcements.edit', [
             'announcement' => $announcement,
@@ -79,7 +80,7 @@ class AnnouncementController extends Controller
 
     public function update(Request $request, Announcement $announcement)
     {
-        $this->authorize('update', $announcement);
+        Gate::authorize('update', $announcement);
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
@@ -96,7 +97,7 @@ class AnnouncementController extends Controller
 
     public function destroy(Announcement $announcement)
     {
-        $this->authorize('delete', $announcement);
+        Gate::authorize('delete', $announcement);
         $announcement->delete();
 
         return redirect()->route('announcements.index')->with('status', 'Announcement deleted.');

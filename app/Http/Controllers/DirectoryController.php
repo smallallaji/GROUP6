@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class DirectoryController extends Controller
 {
@@ -32,17 +34,34 @@ class DirectoryController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request)
     {
-        //
+        abort_unless($request->user()?->isAdministrator(), 403);
+
+        return view('directory.create', ['departments' => Department::orderBy('name')->get()]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        abort_unless($request->user()?->isAdministrator(), 403);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+            'department_id' => ['nullable', 'exists:departments,id'],
+            'role' => ['required', 'in:employee,manager,administrator'],
+            'job_title' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'office_location' => ['nullable', 'string', 'max:255'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+        $validated['password'] = Hash::make($validated['password']);
+        $validated['email_verified_at'] = now();
+
+        User::create($validated);
+
+        return redirect()->route('directory.index')->with('status', 'Employee added.');
     }
 
     /**
@@ -58,24 +77,44 @@ class DirectoryController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(User $user)
+    public function edit(Request $request, User $user)
     {
-        //
+        abort_unless($request->user()?->isAdministrator(), 403);
+
+        return view('directory.edit', [
+            'user' => $user,
+            'departments' => Department::orderBy('name')->get(),
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, User $user)
     {
-        //
+        abort_unless($request->user()?->isAdministrator(), 403);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'department_id' => ['nullable', 'exists:departments,id'],
+            'role' => ['required', 'in:employee,manager,administrator'],
+            'job_title' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'office_location' => ['nullable', 'string', 'max:255'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $user->update($validated);
+
+        return redirect()->route('directory.show', $user)->with('status', 'Employee updated.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
-        //
+        abort_unless($request->user()?->isAdministrator(), 403);
+        $user->update(['is_active' => false]);
+
+        return redirect()->route('directory.index')->with('status', 'Employee deactivated.');
     }
 }

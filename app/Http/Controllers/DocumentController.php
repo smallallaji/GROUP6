@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class DocumentController extends Controller
 {
@@ -22,14 +23,14 @@ class DocumentController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Document::class);
+        Gate::authorize('create', Document::class);
 
         return view('documents.create');
     }
 
     public function store(Request $request)
     {
-        $this->authorize('create', Document::class);
+        Gate::authorize('create', Document::class);
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
@@ -84,7 +85,7 @@ class DocumentController extends Controller
      */
     public function destroy(Document $document)
     {
-        $this->authorize('delete', $document);
+        Gate::authorize('delete', $document);
         \Illuminate\Support\Facades\Storage::disk('public')->delete($document->stored_path);
         $document->delete();
 
@@ -93,7 +94,7 @@ class DocumentController extends Controller
 
     public function download(Document $document)
     {
-        $this->authorize('view', $document);
+        Gate::authorize('view', $document);
 
         return \Illuminate\Support\Facades\Storage::disk('public')->download($document->stored_path, $document->original_name);
     }

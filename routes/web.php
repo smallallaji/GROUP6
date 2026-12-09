@@ -21,9 +21,17 @@ Route::get('/dashboard', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('directory', [DirectoryController::class, 'index'])->name('directory.index');
+    Route::get('directory/create', [DirectoryController::class, 'create'])->name('directory.create');
+    Route::post('directory', [DirectoryController::class, 'store'])->name('directory.store');
     Route::get('directory/{user}', [DirectoryController::class, 'show'])->name('directory.show');
+    Route::get('directory/{user}/edit', [DirectoryController::class, 'edit'])->name('directory.edit');
+    Route::patch('directory/{user}', [DirectoryController::class, 'update'])->name('directory.update');
+    Route::delete('directory/{user}', [DirectoryController::class, 'destroy'])->name('directory.destroy');
     Route::resource('announcements', AnnouncementController::class);
-    Route::resource('documents', DocumentController::class);
+    Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+    Route::get('documents/create', [DocumentController::class, 'create'])->name('documents.create');
+    Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     Route::get('documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
